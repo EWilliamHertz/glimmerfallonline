@@ -13,6 +13,11 @@ export const UNIVERSE_SITES = [
     id: 'tcg',
     label: 'GlimmerFall TCG',
     tag: 'TCG & STORE',
+    badge: '✦ HOLO FOIL',
+    accent: '#F2A900',
+    visualType: 'foil-card',
+    thumb: 'https://wqnuijtdmorxprhl.public.blob.vercel-storage.com/glimmerfall/awk-cards/AWK_011_trim.webp',
+    thumbBg: 'https://wqnuijtdmorxprhl.public.blob.vercel-storage.com/glimmerfall/awk-art/AWK_011_art.webp',
     url: 'https://www.glimmerfalltcg.com',
     description: 'Tactical digital Battle Arena, 322-card First Edition Oracle, Deck Builder, and physical Collector Store.',
     equipmentDesc: 'Mouse & Keyboard drag-and-drop Arena board and wide Deck Builder.',
@@ -22,6 +27,10 @@ export const UNIVERSE_SITES = [
     id: 'mmorpg',
     label: 'GlimmerFall Online',
     tag: '2D MMORPG',
+    badge: '24 ZONES · PVP',
+    accent: '#38BDF8',
+    visualType: 'art',
+    thumb: 'https://wqnuijtdmorxprhl.public.blob.vercel-storage.com/glimmerfall/awk-art/AWK_001_art.webp',
     url: 'https://www.glimmerfall.online',
     description: 'Explore 24 World Atlas zones, conquer Mythic Keystone Crypts, and battle in 3v3 Outpost Sieges.',
     equipmentDesc: 'Mouse & Keyboard hotbars. Hides all on-screen Touch D-Pads.',
@@ -31,6 +40,11 @@ export const UNIVERSE_SITES = [
     id: 'manga',
     label: 'GlimmerFall Manga',
     tag: 'SEASON 1 MANGA',
+    badge: 'CH.01–10',
+    accent: '#C084FC',
+    visualType: 'manga',
+    thumb: 'https://uviycqegnbsx1wu2.public.blob.vercel-storage.com/manga/ch-01/001.jpg',
+    thumbSecondary: 'https://uviycqegnbsx1wu2.public.blob.vercel-storage.com/manga/ch-01/002.jpg',
     url: 'https://www.manga.glimmerfall.online',
     description: 'Read the canonical 10-chapter Season 1 story arc with synchronized official soundtrack.',
     equipmentDesc: 'Keyboard arrow navigation & desktop wide-spread view.',
@@ -40,6 +54,10 @@ export const UNIVERSE_SITES = [
     id: 'idle',
     label: 'GlimmerFall Idle',
     tag: 'IDLE RPG',
+    badge: 'LV.99 SQUADS',
+    accent: '#22E07B',
+    visualType: 'art',
+    thumb: 'https://wqnuijtdmorxprhl.public.blob.vercel-storage.com/glimmerfall/awk-art/AWK_055_art.webp',
     url: 'https://www.idle.glimmerfall.online',
     description: 'Command 4-faction squads, level 7 canonical skills to 99, and harvest Glimmer across the Fractured Nexus.',
     equipmentDesc: 'Mouse & Keyboard. Hides all on-screen Touch D-Pads for a clean desktop HUD.',
@@ -49,6 +67,10 @@ export const UNIVERSE_SITES = [
     id: 'crypts',
     label: 'GlimmerFall: Crypts',
     tag: 'ROGUELIKE',
+    badge: 'TWIN-STICK',
+    accent: '#F59E0B',
+    visualType: 'art',
+    thumb: 'https://wqnuijtdmorxprhl.public.blob.vercel-storage.com/glimmerfall/awk-art/AWK_030_art.webp',
     url: 'https://www.crypts.glimmerfall.online',
     description: 'A twin-stick roguelike dungeon crawler featuring procedural exploration, diverse champions, and fast-paced combat.',
     equipmentDesc: 'Mouse & Keyboard (WASD + Arrows/Mouse). Completely hides on-screen Touch D-Pads.',
@@ -58,11 +80,24 @@ export const UNIVERSE_SITES = [
     id: 'jrpg',
     label: 'GlimmerFall Chronicles',
     tag: 'FF-STYLE JRPG',
+    badge: 'CTB · 10 CH.',
+    accent: '#06B6D4',
+    visualType: 'art',
+    thumb: 'https://wqnuijtdmorxprhl.public.blob.vercel-storage.com/glimmerfall/awk-art/AWK_084_art.webp',
     url: 'https://www.jrpg.glimmerfall.online',
     description: 'Classic turn-based CTB combat, 10 canonical chapters, faction combo chains, and 322 collectible card sockets.',
     equipmentDesc: 'Keyboard movement & mouse-driven menus. Hides on-screen Touch D-Pad.',
     touchDesc: 'On-screen Touch D-Pad & tap-to-target tactical menus.',
   },
+];
+
+const TWIN_CHEVRON_LAYOUT = [
+  { id: 'mmorpg', slotClass: 'gfp-slot-up-wing' },
+  { id: 'tcg', slotClass: 'gfp-slot-up-peak' },
+  { id: 'manga', slotClass: 'gfp-slot-up-wing' },
+  { id: 'idle', slotClass: 'gfp-slot-down-wing' },
+  { id: 'crypts', slotClass: 'gfp-slot-down-valley' },
+  { id: 'jrpg', slotClass: 'gfp-slot-down-wing' },
 ];
 
 const ASSETS = {
@@ -133,17 +168,63 @@ function buildUniverseHref(baseUrl, controlMode) {
   }
 }
 
+function renderRealmVisualHtml(s) {
+  if (s.visualType === 'foil-card') {
+    return `
+      <div class="gfp-art-box">
+        <div class="gfp-foil-stage">
+          <img src="${s.thumbBg}" alt="" aria-hidden="true" referrerpolicy="no-referrer" class="gfp-foil-backdrop" />
+          <div class="gfp-holo-card">
+            <img src="${s.thumb}" alt="Emberwing Courier Foil Card" referrerpolicy="no-referrer" />
+            <span class="gfp-holo-rainbow"></span>
+            <span class="gfp-holo-glint"></span>
+          </div>
+          <span class="gfp-art-badge" style="border-color:rgba(242,169,0,0.55);color:#FCE39D;">${s.badge}</span>
+        </div>
+      </div>
+    `;
+  }
+  if (s.visualType === 'manga') {
+    return `
+      <div class="gfp-art-box">
+        <div class="gfp-manga-spread">
+          <div class="gfp-manga-panel"><img src="${s.thumb}" alt="GlimmerFall Manga Panel 1" referrerpolicy="no-referrer" /></div>
+          <div class="gfp-manga-panel"><img src="${s.thumbSecondary}" alt="GlimmerFall Manga Panel 2" referrerpolicy="no-referrer" /></div>
+        </div>
+        <span class="gfp-art-badge" style="border-color:rgba(192,132,252,0.55);color:#E9D5FF;">${s.badge}</span>
+      </div>
+    `;
+  }
+  return `
+    <div class="gfp-art-box">
+      <img src="${s.thumb}" alt="${s.label}" referrerpolicy="no-referrer" class="gfp-art-img" />
+      <div class="gfp-art-vignette"></div>
+      <span class="gfp-art-badge">${s.badge}</span>
+    </div>
+  `;
+}
+
 const SVG_SPARKLES = `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#F2A900" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0;"><path d="M9.937 15.5A2 2 0 0 0 8.5 14.063l-6.135-1.582a.5.5 0 0 1 0-.962L8.5 9.936A2 2 0 0 0 9.937 8.5l1.582-6.135a.5.5 0 0 1 .963 0L14.063 8.5A2 2 0 0 0 15.5 9.937l6.135 1.581a.5.5 0 0 1 0 .964L15.5 14.063a2 2 0 0 0-1.437 1.437l-1.582 6.135a.5.5 0 0 1-.963 0z"/><path d="M20 3v4"/><path d="M22 5h-4"/><path d="M4 17v2"/><path d="M5 18H3"/></svg>`;
 const SVG_CHEVRON = `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#F2A900" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0;"><path d="m9 18 6-6-6-6"/></svg>`;
-const SVG_EXT = `<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="opacity:0.6;flex-shrink:0;"><path d="M15 3h6v6"/><path d="M10 14 21 3"/><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/></svg>`;
+const SVG_EXT = `<svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="#94a3b8" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0;"><path d="M15 3h6v6"/><path d="M10 14 21 3"/><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/></svg>`;
 
 const PORTAL_CSS = `
+  @keyframes gfpHoloRainbow {
+    0%, 100% { background-position: 0% 50%; }
+    50% { background-position: 100% 50%; }
+  }
+  @keyframes gfpHoloGlint {
+    0% { transform: translateX(-140%) skewX(-18deg); opacity: 0; }
+    20% { opacity: 0.9; }
+    55% { transform: translateX(220%) skewX(-18deg); opacity: 0; }
+    100% { transform: translateX(220%) skewX(-18deg); opacity: 0; }
+  }
   #universe-portal-overlay {
     position: fixed; inset: 0; z-index: 9990;
     background: #07080D; color: #f1f5f9;
     font-family: 'Outfit', system-ui, sans-serif;
     display: flex; flex-direction: column; align-items: center; justify-content: center;
-    padding: 24px 16px; overflow-y: auto; -webkit-overflow-scrolling: touch; touch-action: pan-y;
+    padding: 20px 12px; overflow-y: auto; overflow-x: hidden; -webkit-overflow-scrolling: touch; touch-action: pan-y;
     user-select: none; box-sizing: border-box;
   }
   #universe-portal-overlay *, #nexus-switcher-modal * { box-sizing: border-box; }
@@ -157,41 +238,135 @@ const PORTAL_CSS = `
                 linear-gradient(to bottom, rgba(7,8,13,0.80), rgba(7,8,13,0.60), #07080D);
   }
   .gfp-screen1 {
-    position: relative; z-index: 2; width: 100%; max-width: 768px;
+    position: relative; z-index: 2; width: 100%; max-width: 768px; margin: auto;
     display: flex; flex-direction: column; align-items: center; text-align: center;
   }
-  .gfp-factions { display: flex; align-items: center; gap: 20px; margin-bottom: 16px; }
-  .gfp-factions img { width: 32px; height: 32px; object-fit: contain; opacity: 0.85; }
-  .gfp-logo { width: 128px; height: 128px; object-fit: contain; margin-bottom: 12px; filter: drop-shadow(0 0 28px rgba(242,169,0,0.34)); }
-  .gfp-wordmark { font-family: 'Cinzel', serif; font-size: clamp(30px, 5vw, 48px); font-weight: 900; letter-spacing: 0.14em; color: #fff; margin: 0 0 8px; line-height: 1; }
+  .gfp-factions { display: flex; align-items: center; gap: 16px; margin-bottom: 10px; }
+  .gfp-factions img { width: 28px; height: 28px; object-fit: contain; opacity: 0.85; }
+  .gfp-logo { width: 96px; height: 96px; object-fit: contain; margin-bottom: 8px; filter: drop-shadow(0 0 26px rgba(242,169,0,0.34)); }
+  .gfp-wordmark { font-family: 'Cinzel', serif; font-size: clamp(28px, 4.2vw, 38px); font-weight: 900; letter-spacing: 0.14em; color: #fff; margin: 0 0 4px; line-height: 1.05; }
   .gfp-wordmark span { color: #F2A900; }
-  .gfp-kicker { font-size: 13px; text-transform: uppercase; letter-spacing: 0.28em; color: rgba(242,169,0,0.9); margin: 0 0 28px; font-weight: 500; }
+  .gfp-kicker { font-size: 12px; text-transform: uppercase; letter-spacing: 0.28em; color: rgba(242,169,0,0.9); margin: 0 0 16px; font-weight: 500; }
   .gfp-enter-btn {
     display: inline-flex; align-items: center; justify-content: center; gap: 12px;
-    padding: 16px 36px; border-radius: 12px;
+    padding: 12px 32px; border-radius: 12px;
     border: 1px solid rgba(242,169,0,0.6);
     background: linear-gradient(to bottom, rgba(242,169,0,0.25), rgba(242,169,0,0.10));
-    color: #FCE39D; font-family: 'Outfit', system-ui, sans-serif; font-size: 15px; font-weight: 600;
+    color: #FCE39D; font-family: 'Outfit', system-ui, sans-serif; font-size: 14px; font-weight: 600;
     letter-spacing: 0.18em; text-transform: uppercase; line-height: 1.4;
-    box-shadow: 0 0 35px rgba(242,169,0,0.22); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
+    box-shadow: 0 0 32px rgba(242,169,0,0.22); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
     cursor: pointer; transition: all 0.18s ease;
   }
   .gfp-enter-btn:hover { border-color: #F2A900; background: rgba(242,169,0,0.25); transform: scale(1.03); }
-  .gfp-net-wrap { margin-top: 36px; width: 100%; border-top: 1px solid rgba(255,255,255,0.1); padding-top: 20px; }
-  .gfp-net-label { font-size: 11px; text-transform: uppercase; letter-spacing: 0.2em; color: #94a3b8; margin: 0 0 12px; font-weight: 400; }
-  .gfp-net-pills { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 8px; }
-  .gfp-net-pill {
-    display: inline-flex; align-items: center; gap: 6px;
-    padding: 6px 12px; border-radius: 8px; font-family: 'Outfit', system-ui, sans-serif;
-    font-size: 12px; line-height: 16px; font-weight: 400; text-decoration: none; white-space: nowrap;
-    border: 1px solid rgba(255,255,255,0.1); background: rgba(255,255,255,0.03); color: #cbd5e1;
-    backdrop-filter: blur(4px); -webkit-backdrop-filter: blur(4px);
-    transition: border-color 0.16s ease, color 0.16s ease, background 0.16s ease;
+  .gfp-net-wrap { margin-top: 20px; width: 100%; border-top: 1px solid rgba(255,255,255,0.1); padding-top: 14px; }
+  .gfp-net-label { font-size: 11px; text-transform: uppercase; letter-spacing: 0.22em; color: #94a3b8; margin: 0 0 8px; font-weight: 400; }
+
+  .gfp-chevron-stage { position: relative; width: 100%; max-width: 740px; margin: 0 auto; padding: 14px 2px 16px; }
+  .gfp-chevron-lines { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 0; }
+  .gfp-chevron-center-gem {
+    position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%);
+    width: 24px; height: 24px; border-radius: 999px;
+    border: 1px solid rgba(242,169,0,0.55);
+    background: radial-gradient(circle, rgba(242,169,0,0.30) 0%, rgba(7,8,13,0.95) 75%);
+    color: #F2A900; font-size: 11px; display: flex; align-items: center; justify-content: center;
+    box-shadow: 0 0 18px rgba(242,169,0,0.45); pointer-events: none; z-index: 1;
   }
-  .gfp-net-pill:hover { border-color: rgba(242,169,0,0.5); color: #F2A900; }
-  .gfp-net-pill.active { border-color: rgba(242,169,0,0.65); color: #FCE39D; background: rgba(242,169,0,0.15); }
+  .gfp-chevron-grid {
+    position: relative; z-index: 2; display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    column-gap: 12px; row-gap: 34px; align-items: stretch;
+  }
+  .gfp-slot-up-peak { transform: translateY(-12px); }
+  .gfp-slot-up-wing { transform: translateY(10px); }
+  .gfp-slot-down-wing { transform: translateY(-10px); }
+  .gfp-slot-down-valley { transform: translateY(12px); }
+
+  .gfp-world-card {
+    display: flex; flex-direction: column; width: 100%; height: 100%;
+    border-radius: 12px; border: 1px solid rgba(255,255,255,0.13);
+    background: rgba(11,14,23,0.88); overflow: hidden; text-decoration: none; color: #f8fafc;
+    backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);
+    box-shadow: 0 10px 26px rgba(0,0,0,0.55);
+    transition: transform 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+  }
+  .gfp-world-card:hover {
+    transform: translateY(-3px) scale(1.02);
+    border-color: rgba(242,169,0,0.72);
+    box-shadow: 0 14px 30px rgba(0,0,0,0.72), 0 0 22px rgba(242,169,0,0.24);
+  }
+  .gfp-world-card.is-active {
+    border-color: rgba(242,169,0,0.85);
+    background: linear-gradient(180deg, rgba(242,169,0,0.14), rgba(11,14,23,0.94));
+    box-shadow: 0 10px 28px rgba(0,0,0,0.65), 0 0 24px rgba(242,169,0,0.28);
+  }
+  .gfp-art-box {
+    position: relative; width: 100%; height: 88px; overflow: hidden;
+    background: #070910; border-bottom: 1px solid rgba(255,255,255,0.08);
+  }
+  .gfp-art-img { width: 100%; height: 100%; object-fit: cover; object-position: center 22%; display: block; transition: transform 0.3s ease; }
+  .gfp-world-card:hover .gfp-art-img { transform: scale(1.06); }
+  .gfp-art-vignette {
+    position: absolute; inset: 0; pointer-events: none;
+    background: linear-gradient(to top, rgba(8,10,18,0.78) 0%, rgba(8,10,18,0.08) 55%, rgba(8,10,18,0.22) 100%);
+  }
+  .gfp-art-badge {
+    position: absolute; right: 6px; bottom: 5px; z-index: 4;
+    padding: 1.5px 6px; border-radius: 999px;
+    background: rgba(7,8,13,0.82); border: 1px solid rgba(255,255,255,0.18);
+    font-size: 8.5px; font-weight: 800; letter-spacing: 0.08em; text-transform: uppercase; color: #f8fafc; white-space: nowrap;
+  }
+  .gfp-foil-stage {
+    position: relative; width: 100%; height: 100%; display: flex; align-items: center; justify-content: center; overflow: hidden;
+    background: radial-gradient(circle at 50% 45%, rgba(242,169,0,0.34), rgba(8,10,18,0.96) 74%);
+  }
+  .gfp-foil-backdrop {
+    position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: center 28%;
+    filter: blur(5px) saturate(1.3) brightness(0.48); transform: scale(1.15);
+  }
+  .gfp-holo-card {
+    position: relative; z-index: 2; height: 80px; width: 57px; border-radius: 5px; overflow: hidden;
+    border: 1px solid rgba(255,226,138,0.92);
+    box-shadow: 0 6px 16px rgba(0,0,0,0.8), 0 0 16px rgba(242,169,0,0.5);
+    transform: rotate(0deg); flex-shrink: 0;
+  }
+  .gfp-holo-card img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .gfp-holo-rainbow {
+    position: absolute; inset: 0; pointer-events: none;
+    background: linear-gradient(125deg, rgba(255,70,150,0) 10%, rgba(255,90,170,0.52) 26%, rgba(255,222,89,0.56) 42%, rgba(72,245,198,0.52) 58%, rgba(96,165,255,0.54) 74%, rgba(196,115,255,0.46) 86%, rgba(255,70,150,0) 96%);
+    background-size: 240% 240%; mix-blend-mode: color-dodge; opacity: 0.82; animation: gfpHoloRainbow 3.6s ease-in-out infinite;
+  }
+  .gfp-holo-glint {
+    position: absolute; top: -15%; bottom: -15%; width: 52%; pointer-events: none;
+    background: linear-gradient(90deg, rgba(255,255,255,0) 0%, rgba(255,250,220,0.72) 50%, rgba(255,255,255,0) 100%);
+    mix-blend-mode: overlay; animation: gfpHoloGlint 3.6s ease-in-out infinite;
+  }
+  .gfp-manga-spread { width: 100%; height: 100%; display: grid; grid-template-columns: 1fr 1fr; gap: 3px; padding: 4px; background: #090b12; }
+  .gfp-manga-panel { position: relative; width: 100%; height: 100%; overflow: hidden; border-radius: 3px; border: 1.5px solid rgba(248,250,252,0.88); background: #111827; }
+  .gfp-manga-panel img { width: 100%; height: 100%; object-fit: cover; object-position: center 16%; display: block; filter: contrast(1.06); }
+  .gfp-card-meta { padding: 7px 9px 8px; display: flex; flex-direction: column; align-items: flex-start; text-align: left; gap: 2px; }
+  .gfp-card-tag-row { width: 100%; display: flex; align-items: center; justify-content: space-between; gap: 4px; }
+  .gfp-card-tag { font-size: 9.5px; font-weight: 800; letter-spacing: 0.09em; text-transform: uppercase; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .gfp-card-title { font-size: 12px; font-weight: 700; color: #f8fafc; line-height: 1.2; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; width: 100%; }
+
+  @media (max-width: 639px) {
+    .gfp-logo { width: 80px; height: 80px; }
+    .gfp-chevron-stage { padding: 10px 0 12px; }
+    .gfp-chevron-grid { column-gap: 7px; row-gap: 22px; }
+    .gfp-slot-up-peak { transform: translateY(-7px); }
+    .gfp-slot-up-wing { transform: translateY(5px); }
+    .gfp-slot-down-wing { transform: translateY(-5px); }
+    .gfp-slot-down-valley { transform: translateY(7px); }
+    .gfp-art-box { height: 64px; }
+    .gfp-holo-card { height: 58px; width: 41px; border-radius: 4px; }
+    .gfp-art-badge { display: none; }
+    .gfp-card-meta { padding: 5px 6px 6px; }
+    .gfp-card-tag { font-size: 8px; letter-spacing: 0.04em; }
+    .gfp-card-title { font-size: 10px; }
+    .gfp-chevron-center-gem { width: 18px; height: 18px; font-size: 9px; }
+  }
+
   .gfp-screen2 {
-    position: relative; z-index: 2; width: 100%; max-width: 560px;
+    position: relative; z-index: 2; width: 100%; max-width: 560px; margin: auto;
     border-radius: 16px; border: 1px solid rgba(242,169,0,0.32);
     background: rgba(13,16,25,0.94); padding: 26px; box-shadow: 0 0 50px rgba(0,0,0,0.8);
   }
@@ -229,15 +404,15 @@ const PORTAL_CSS = `
   }
   #nexus-switcher-modal.open { display: flex; }
   .nxm-card {
-    width: 100%; max-width: 780px; max-height: 88dvh; overflow-y: auto;
+    width: 100%; max-width: 820px; max-height: 88dvh; overflow-y: auto;
     border-radius: 16px; border: 1px solid rgba(242,169,0,0.4);
     background: #0D1019; color: #f1f5f9; padding: 22px; box-shadow: 0 0 60px rgba(0,0,0,0.85);
   }
   .nxm-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 11px; }
   .nxm-site {
-    display: flex; flex-direction: column; justify-content: space-between;
+    display: flex; flex-direction: column; justify-content: space-between; overflow: hidden;
     border-radius: 12px; border: 1px solid rgba(255,255,255,0.1);
-    background: rgba(255,255,255,0.025); padding: 14px; text-decoration: none; color: inherit;
+    background: rgba(255,255,255,0.025); text-decoration: none; color: inherit;
     transition: border-color 0.15s ease;
   }
   .nxm-site:hover, .nxm-site.active { border-color: rgba(242,169,0,0.65); background: rgba(242,169,0,0.09); }
@@ -257,7 +432,6 @@ export function initUniversePortal() {
   let step = 'screen1';
   const currentSite = UNIVERSE_SITES.find((s) => s.id === 'mmorpg');
 
-  // Persistent Nexus Switcher Modal
   const modal = document.createElement('div');
   modal.id = 'nexus-switcher-modal';
   modal.setAttribute('data-scrollable', 'true');
@@ -269,16 +443,19 @@ export function initUniversePortal() {
       const href = isCur ? '#' : buildUniverseHref(s.url, controlMode);
       return `
         <a href="${href}" data-site="${s.id}" class="nxm-site ${isCur ? 'active' : ''}">
-          <div>
-            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">
-              <span style="font-size:10px;font-weight:800;letter-spacing:0.14em;color:#F2A900;">${s.tag}</span>
-              <span style="font-size:10px;color:${isCur ? '#FCD34D' : '#94a3b8'};">${isCur ? 'Active' : '↗'}</span>
+          ${renderRealmVisualHtml(s)}
+          <div style="padding:12px 14px;display:flex;flex-direction:column;justify-content:space-between;flex:1;">
+            <div>
+              <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">
+                <span style="font-size:10px;font-weight:800;letter-spacing:0.14em;color:${s.accent};">${s.tag}</span>
+                <span style="font-size:10px;color:${isCur ? '#FCD34D' : '#94a3b8'};">${isCur ? 'Active' : '↗'}</span>
+              </div>
+              <div style="font-family:'Cinzel',serif;font-weight:700;font-size:14.5px;color:#fff;">${s.label}</div>
+              <p style="font-size:12px;color:#94a3b8;line-height:1.4;margin:6px 0 0;">${s.description}</p>
             </div>
-            <div style="font-family:'Cinzel',serif;font-weight:700;font-size:14.5px;color:#fff;">${s.label}</div>
-            <p style="font-size:12px;color:#94a3b8;line-height:1.4;margin:6px 0 0;">${s.description}</p>
-          </div>
-          <div style="margin-top:10px;padding-top:8px;border-top:1px solid rgba(255,255,255,0.06);text-align:right;font-size:11px;font-weight:700;color:#F2A900;">
-            ${isCur ? 'Playing Now' : 'Launch →'}
+            <div style="margin-top:10px;padding-top:8px;border-top:1px solid rgba(255,255,255,0.06);text-align:right;font-size:11px;font-weight:700;color:#F2A900;">
+              ${isCur ? 'Playing Now' : 'Launch →'}
+            </div>
           </div>
         </a>
       `;
@@ -368,7 +545,6 @@ export function initUniversePortal() {
   setTimeout(updateNexusBtnPosition, 250);
   setTimeout(updateNexusBtnPosition, 900);
 
-  // Determine whether to show the initial 2-step Universe Portal
   let skipPortal = false;
   try {
     const params = new URLSearchParams(window.location.search);
@@ -400,11 +576,26 @@ export function initUniversePortal() {
 
   function renderPortal() {
     if (step === 'screen1') {
-      const facHtml = ASSETS.factions.map((f) => `<img src="${f.src}" alt="${f.name}" />`).join('');
-      const pillsHtml = UNIVERSE_SITES.map((s) => {
+      const facHtml = ASSETS.factions.map((f) => `<img src="${f.src}" alt="${f.name}" referrerpolicy="no-referrer" />`).join('');
+      const chevronCardsHtml = TWIN_CHEVRON_LAYOUT.map(({ id, slotClass }) => {
+        const s = UNIVERSE_SITES.find((item) => item.id === id);
+        if (!s) return '';
         const isCur = s.id === 'mmorpg';
         const href = isCur ? '#' : buildUniverseHref(s.url, controlMode);
-        return `<a href="${href}" data-portal-site="${s.id}" class="gfp-net-pill ${isCur ? 'active' : ''}"><span>${s.tag}</span>${SVG_EXT}</a>`;
+        return `
+          <div class="${slotClass}">
+            <a href="${href}" data-portal-site="${s.id}" class="gfp-world-card ${isCur ? 'is-active' : ''}">
+              ${renderRealmVisualHtml(s)}
+              <div class="gfp-card-meta">
+                <div class="gfp-card-tag-row">
+                  <span class="gfp-card-tag" style="color:${s.accent};">${s.tag}</span>
+                  ${isCur ? '<span style="font-size:9px;font-weight:700;letter-spacing:0.06em;color:#FCE39D;flex-shrink:0;">HERE</span>' : SVG_EXT}
+                </div>
+                <div class="gfp-card-title">${s.label}</div>
+              </div>
+            </a>
+          </div>
+        `;
       }).join('');
 
       portal.innerHTML = `
@@ -412,7 +603,7 @@ export function initUniversePortal() {
         <div class="gfp-scrim"></div>
         <div class="gfp-screen1">
           <div class="gfp-factions">${facHtml}</div>
-          <img src="${ASSETS.logo}" alt="GlimmerFall" class="gfp-logo" />
+          <img src="${ASSETS.logo}" alt="GlimmerFall" referrerpolicy="no-referrer" class="gfp-logo" />
           <h1 class="gfp-wordmark">GLIMMER<span>FALL</span></h1>
           <p class="gfp-kicker">One Fractured Nexus · Six Worlds</p>
           <button type="button" id="gfp-enter" class="gfp-enter-btn">
@@ -420,7 +611,14 @@ export function initUniversePortal() {
           </button>
           <div class="gfp-net-wrap">
             <p class="gfp-net-label">GlimmerFall Universe Network</p>
-            <div class="gfp-net-pills">${pillsHtml}</div>
+            <div class="gfp-chevron-stage">
+              <svg class="gfp-chevron-lines" viewBox="0 0 600 320" preserveAspectRatio="none" aria-hidden="true">
+                <polyline points="95,92 300,50 505,92" fill="none" stroke="rgba(242,169,0,0.34)" stroke-width="1.5" stroke-dasharray="4 4"></polyline>
+                <polyline points="95,228 300,270 505,228" fill="none" stroke="rgba(242,169,0,0.34)" stroke-width="1.5" stroke-dasharray="4 4"></polyline>
+              </svg>
+              <div class="gfp-chevron-center-gem" aria-hidden="true">✦</div>
+              <div class="gfp-chevron-grid">${chevronCardsHtml}</div>
+            </div>
           </div>
         </div>
       `;
