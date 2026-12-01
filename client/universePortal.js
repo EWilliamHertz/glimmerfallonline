@@ -133,53 +133,63 @@ function buildUniverseHref(baseUrl, controlMode) {
   }
 }
 
+const SVG_SPARKLES = `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#F2A900" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0;"><path d="M9.937 15.5A2 2 0 0 0 8.5 14.063l-6.135-1.582a.5.5 0 0 1 0-.962L8.5 9.936A2 2 0 0 0 9.937 8.5l1.582-6.135a.5.5 0 0 1 .963 0L14.063 8.5A2 2 0 0 0 15.5 9.937l6.135 1.581a.5.5 0 0 1 0 .964L15.5 14.063a2 2 0 0 0-1.437 1.437l-1.582 6.135a.5.5 0 0 1-.963 0z"/><path d="M20 3v4"/><path d="M22 5h-4"/><path d="M4 17v2"/><path d="M5 18H3"/></svg>`;
+const SVG_CHEVRON = `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#F2A900" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0;"><path d="m9 18 6-6-6-6"/></svg>`;
+const SVG_EXT = `<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="opacity:0.6;flex-shrink:0;"><path d="M15 3h6v6"/><path d="M10 14 21 3"/><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/></svg>`;
+
 const PORTAL_CSS = `
   #universe-portal-overlay {
     position: fixed; inset: 0; z-index: 9990;
     background: #07080D; color: #f1f5f9;
     font-family: 'Outfit', system-ui, sans-serif;
-    display: flex; align-items: center; justify-content: center;
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
     padding: 24px 16px; overflow-y: auto; -webkit-overflow-scrolling: touch; touch-action: pan-y;
-    user-select: none;
+    user-select: none; box-sizing: border-box;
   }
+  #universe-portal-overlay *, #nexus-switcher-modal * { box-sizing: border-box; }
   #universe-portal-overlay .gfp-bg {
     position: fixed; inset: 0; pointer-events: none;
-    background-size: cover; background-position: center; opacity: 0.3; transform: scale(1.04);
+    background-size: cover; background-position: center; opacity: 0.3; transform: scale(1.05);
   }
   #universe-portal-overlay .gfp-scrim {
     position: fixed; inset: 0; pointer-events: none;
     background: radial-gradient(circle at center, rgba(242,169,0,0.10) 0%, transparent 60%),
-                linear-gradient(to bottom, rgba(7,8,13,0.82), rgba(7,8,13,0.62), #07080D);
+                linear-gradient(to bottom, rgba(7,8,13,0.80), rgba(7,8,13,0.60), #07080D);
   }
   .gfp-screen1 {
-    position: relative; z-index: 2; width: 100%; max-width: 720px;
+    position: relative; z-index: 2; width: 100%; max-width: 768px;
     display: flex; flex-direction: column; align-items: center; text-align: center;
   }
-  .gfp-factions { display: flex; align-items: center; gap: 20px; margin-bottom: 14px; }
-  .gfp-factions img { width: 32px; height: 32px; object-fit: contain; opacity: 0.88; }
-  .gfp-logo { width: 128px; height: 128px; object-fit: contain; margin-bottom: 10px; filter: drop-shadow(0 0 28px rgba(242,169,0,0.34)); }
-  .gfp-wordmark { font-family: 'Cinzel', serif; font-size: clamp(28px, 6vw, 46px); font-weight: 900; letter-spacing: 0.14em; color: #fff; margin: 0 0 6px; line-height: 1.05; }
+  .gfp-factions { display: flex; align-items: center; gap: 20px; margin-bottom: 16px; }
+  .gfp-factions img { width: 32px; height: 32px; object-fit: contain; opacity: 0.85; }
+  .gfp-logo { width: 128px; height: 128px; object-fit: contain; margin-bottom: 12px; filter: drop-shadow(0 0 28px rgba(242,169,0,0.34)); }
+  .gfp-wordmark { font-family: 'Cinzel', serif; font-size: clamp(30px, 5vw, 48px); font-weight: 900; letter-spacing: 0.14em; color: #fff; margin: 0 0 8px; line-height: 1; }
   .gfp-wordmark span { color: #F2A900; }
-  .gfp-kicker { font-size: 13px; text-transform: uppercase; letter-spacing: 0.28em; color: rgba(242,169,0,0.92); margin: 0 0 26px; font-weight: 600; }
+  .gfp-kicker { font-size: 13px; text-transform: uppercase; letter-spacing: 0.28em; color: rgba(242,169,0,0.9); margin: 0 0 28px; font-weight: 500; }
   .gfp-enter-btn {
-    display: inline-flex; align-items: center; gap: 12px;
-    padding: 15px 34px; border-radius: 12px;
-    border: 1px solid rgba(242,169,0,0.65);
-    background: linear-gradient(to bottom, rgba(242,169,0,0.26), rgba(242,169,0,0.10));
-    color: #FCE39D; font-size: 15px; font-weight: 700; letter-spacing: 0.18em; text-transform: uppercase;
-    box-shadow: 0 0 35px rgba(242,169,0,0.22); cursor: pointer; transition: all 0.18s ease;
+    display: inline-flex; align-items: center; justify-content: center; gap: 12px;
+    padding: 16px 36px; border-radius: 12px;
+    border: 1px solid rgba(242,169,0,0.6);
+    background: linear-gradient(to bottom, rgba(242,169,0,0.25), rgba(242,169,0,0.10));
+    color: #FCE39D; font-family: 'Outfit', system-ui, sans-serif; font-size: 15px; font-weight: 600;
+    letter-spacing: 0.18em; text-transform: uppercase; line-height: 1.4;
+    box-shadow: 0 0 35px rgba(242,169,0,0.22); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
+    cursor: pointer; transition: all 0.18s ease;
   }
-  .gfp-enter-btn:hover { border-color: #F2A900; background: rgba(242,169,0,0.28); transform: scale(1.02); }
-  .gfp-net-wrap { margin-top: 38px; width: 100%; border-top: 1px solid rgba(255,255,255,0.1); padding-top: 20px; }
-  .gfp-net-label { font-size: 11px; text-transform: uppercase; letter-spacing: 0.2em; color: #94a3b8; margin: 0 0 12px; }
+  .gfp-enter-btn:hover { border-color: #F2A900; background: rgba(242,169,0,0.25); transform: scale(1.03); }
+  .gfp-net-wrap { margin-top: 36px; width: 100%; border-top: 1px solid rgba(255,255,255,0.1); padding-top: 20px; }
+  .gfp-net-label { font-size: 11px; text-transform: uppercase; letter-spacing: 0.2em; color: #94a3b8; margin: 0 0 12px; font-weight: 400; }
   .gfp-net-pills { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 8px; }
   .gfp-net-pill {
     display: inline-flex; align-items: center; gap: 6px;
-    padding: 7px 12px; border-radius: 8px; font-size: 12px; text-decoration: none;
-    border: 1px solid rgba(255,255,255,0.12); background: rgba(255,255,255,0.03); color: #cbd5e1;
-    transition: all 0.16s ease;
+    padding: 6px 12px; border-radius: 8px; font-family: 'Outfit', system-ui, sans-serif;
+    font-size: 12px; line-height: 16px; font-weight: 400; text-decoration: none; white-space: nowrap;
+    border: 1px solid rgba(255,255,255,0.1); background: rgba(255,255,255,0.03); color: #cbd5e1;
+    backdrop-filter: blur(4px); -webkit-backdrop-filter: blur(4px);
+    transition: border-color 0.16s ease, color 0.16s ease, background 0.16s ease;
   }
-  .gfp-net-pill:hover, .gfp-net-pill.active { border-color: rgba(242,169,0,0.65); color: #FCE39D; background: rgba(242,169,0,0.14); }
+  .gfp-net-pill:hover { border-color: rgba(242,169,0,0.5); color: #F2A900; }
+  .gfp-net-pill.active { border-color: rgba(242,169,0,0.65); color: #FCE39D; background: rgba(242,169,0,0.15); }
   .gfp-screen2 {
     position: relative; z-index: 2; width: 100%; max-width: 560px;
     border-radius: 16px; border: 1px solid rgba(242,169,0,0.32);
@@ -372,13 +382,21 @@ export function initUniversePortal() {
     }
   } catch (_) {}
 
-  if (skipPortal) return;
+  if (skipPortal) {
+    document.getElementById('universe-portal-overlay')?.remove();
+    return;
+  }
 
   floatBtn.classList.add('is-hidden-for-portal');
-  const portal = document.createElement('div');
-  portal.id = 'universe-portal-overlay';
-  portal.setAttribute('data-scrollable', 'true');
-  document.body.appendChild(portal);
+  let portal = document.getElementById('universe-portal-overlay');
+  if (!portal) {
+    portal = document.createElement('div');
+    portal.id = 'universe-portal-overlay';
+    portal.setAttribute('data-scrollable', 'true');
+    document.body.appendChild(portal);
+  } else {
+    portal.removeAttribute('style');
+  }
 
   function renderPortal() {
     if (step === 'screen1') {
@@ -386,7 +404,7 @@ export function initUniversePortal() {
       const pillsHtml = UNIVERSE_SITES.map((s) => {
         const isCur = s.id === 'mmorpg';
         const href = isCur ? '#' : buildUniverseHref(s.url, controlMode);
-        return `<a href="${href}" data-portal-site="${s.id}" class="gfp-net-pill ${isCur ? 'active' : ''}"><span>${s.tag}</span><span style="opacity:0.65;">↗</span></a>`;
+        return `<a href="${href}" data-portal-site="${s.id}" class="gfp-net-pill ${isCur ? 'active' : ''}"><span>${s.tag}</span>${SVG_EXT}</a>`;
       }).join('');
 
       portal.innerHTML = `
@@ -398,7 +416,7 @@ export function initUniversePortal() {
           <h1 class="gfp-wordmark">GLIMMER<span>FALL</span></h1>
           <p class="gfp-kicker">One Fractured Nexus · Six Worlds</p>
           <button type="button" id="gfp-enter" class="gfp-enter-btn">
-            <span>✦</span><span>Enter the Nexus</span><span>→</span>
+            ${SVG_SPARKLES}<span>Enter the Nexus</span>${SVG_CHEVRON}
           </button>
           <div class="gfp-net-wrap">
             <p class="gfp-net-label">GlimmerFall Universe Network</p>

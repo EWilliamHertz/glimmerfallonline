@@ -3,6 +3,9 @@ import { buildSpriteSheet } from './sprites.js';
 import { initUiLayout } from './uiLayout.js';
 import { initUniversePortal } from './universePortal.js';
 
+// Mount/hydrate the binding Universe Portal IMMEDIATELY before heavy sprite/game engine setup
+initUniversePortal();
+
 window.addEventListener('selectstart', (e) => e.preventDefault());
 
 window.toggleScanlines = function () {
@@ -36,4 +39,3 @@ if (npcCanvas) {
 
 initUiLayout();
 initGame();
-initUniversePortal();
