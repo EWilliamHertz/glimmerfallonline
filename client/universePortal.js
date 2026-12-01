@@ -66,7 +66,7 @@ export const UNIVERSE_SITES = [
 ];
 
 const ASSETS = {
-  logo: 'https://wqnuijtdmorxprhl.public.blob.vercel-storage.com/glimmerfall/logos/glimmerfall-logo.png',
+  logo: 'https://wqnuijtdmorxprhl.public.blob.vercel-storage.com/glimmerfall/logos/glimmerfall-logo-256.png',
   backdrop: 'https://wqnuijtdmorxprhl.public.blob.vercel-storage.com/glimmerfall/static/hero_bg-LEXvPiF25DW4GwYAIML7yqFaTveuiz.png',
   factions: [
     { name: 'Solari', src: 'https://wqnuijtdmorxprhl.public.blob.vercel-storage.com/glimmerfall/factions/solari_nobg.png' },
@@ -155,10 +155,12 @@ const PORTAL_CSS = `
     position: relative; z-index: 2; width: 100%; max-width: 720px;
     display: flex; flex-direction: column; align-items: center; text-align: center;
   }
-  .gfp-factions { display: flex; align-items: center; gap: 20px; margin-bottom: 18px; }
+  .gfp-factions { display: flex; align-items: center; gap: 20px; margin-bottom: 14px; }
   .gfp-factions img { width: 32px; height: 32px; object-fit: contain; opacity: 0.88; }
-  .gfp-logo { width: min(360px, 76vw); height: auto; object-fit: contain; margin-bottom: 14px; filter: drop-shadow(0 0 28px rgba(242,169,0,0.28)); }
-  .gfp-kicker { font-size: 13px; text-transform: uppercase; letter-spacing: 0.28em; color: rgba(242,169,0,0.92); margin: 0 0 28px; font-weight: 600; }
+  .gfp-logo { width: 128px; height: 128px; object-fit: contain; margin-bottom: 10px; filter: drop-shadow(0 0 28px rgba(242,169,0,0.34)); }
+  .gfp-wordmark { font-family: 'Cinzel', serif; font-size: clamp(28px, 6vw, 46px); font-weight: 900; letter-spacing: 0.14em; color: #fff; margin: 0 0 6px; line-height: 1.05; }
+  .gfp-wordmark span { color: #F2A900; }
+  .gfp-kicker { font-size: 13px; text-transform: uppercase; letter-spacing: 0.28em; color: rgba(242,169,0,0.92); margin: 0 0 26px; font-weight: 600; }
   .gfp-enter-btn {
     display: inline-flex; align-items: center; gap: 12px;
     padding: 15px 34px; border-radius: 12px;
@@ -197,15 +199,17 @@ const PORTAL_CSS = `
     box-shadow: 0 0 24px rgba(242,169,0,0.3); cursor: pointer;
   }
   #gf-nexus-floating-btn {
-    position: fixed; top: 10px; left: 50%; transform: translateX(-50%); z-index: 9000;
-    display: inline-flex; align-items: center; gap: 6px;
-    padding: 6px 13px; border-radius: 999px;
-    border: 1px solid rgba(242,169,0,0.55); background: rgba(11,14,23,0.9);
+    position: fixed; top: 72px; left: 50%; transform: translateX(-50%); z-index: 650;
+    display: inline-flex; align-items: center; gap: 6px; white-space: nowrap;
+    padding: 6px 14px; border-radius: 999px;
+    border: 1px solid rgba(242,169,0,0.55); background: rgba(11,14,23,0.92);
     color: #FCE39D; font-family: 'Outfit', sans-serif; font-size: 11.5px; font-weight: 700;
-    letter-spacing: 0.08em; cursor: pointer; backdrop-filter: blur(8px);
-    box-shadow: 0 0 16px rgba(242,169,0,0.18);
+    letter-spacing: 0.08em; cursor: pointer; backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
+    box-shadow: 0 4px 18px rgba(0,0,0,0.45), 0 0 16px rgba(242,169,0,0.18);
+    transition: top 0.16s ease-out, background 0.16s ease, border-color 0.16s ease, opacity 0.16s ease;
   }
-  #gf-nexus-floating-btn:hover { border-color: #F2A900; background: rgba(242,169,0,0.2); }
+  #gf-nexus-floating-btn.is-hidden-for-portal { opacity: 0; pointer-events: none; }
+  #gf-nexus-floating-btn:hover { border-color: #F2A900; background: rgba(242,169,0,0.22); }
   #nexus-switcher-modal {
     position: fixed; inset: 0; z-index: 9995;
     background: rgba(0,0,0,0.84); backdrop-filter: blur(8px);
@@ -313,13 +317,46 @@ export function initUniversePortal() {
     modal.classList.add('open');
   };
 
-  // Persistent Floating Nexus Button
+  // Persistent Floating Nexus Button (rests cleanly underneath .gf-top-navbar at top, follows top edge on scroll)
   const floatBtn = document.createElement('button');
   floatBtn.type = 'button';
   floatBtn.id = 'gf-nexus-floating-btn';
   floatBtn.innerHTML = '<span>✦</span><span>NEXUS · 6 WORLDS</span>';
   floatBtn.addEventListener('click', () => window.openUniverseNexusModal());
   document.body.appendChild(floatBtn);
+
+  function updateNexusBtnPosition() {
+    const landingEl = document.getElementById('landing-overlay');
+    const landingVisible = Boolean(landingEl && getComputedStyle(landingEl).display !== 'none');
+    if (landingVisible) {
+      const nav = landingEl.querySelector('.gf-top-navbar');
+      if (nav) {
+        const rect = nav.getBoundingClientRect();
+        if (rect.height > 0 && rect.bottom > 0) {
+          floatBtn.style.top = `${Math.max(10, Math.round(rect.bottom + 8))}px`;
+          return;
+        }
+      }
+      const scrollTop = Math.max(window.scrollY || 0, landingEl.scrollTop || 0);
+      floatBtn.style.top = scrollTop <= 12 ? '72px' : '10px';
+      return;
+    }
+    floatBtn.style.top = '10px';
+  }
+
+  const landingOverlayEl = document.getElementById('landing-overlay');
+  if (landingOverlayEl) {
+    landingOverlayEl.addEventListener('scroll', updateNexusBtnPosition, { passive: true });
+    if (typeof MutationObserver !== 'undefined') {
+      const mo = new MutationObserver(() => requestAnimationFrame(updateNexusBtnPosition));
+      mo.observe(landingOverlayEl, { attributes: true, attributeFilter: ['style', 'class'], childList: true });
+    }
+  }
+  window.addEventListener('scroll', updateNexusBtnPosition, { passive: true });
+  window.addEventListener('resize', updateNexusBtnPosition, { passive: true });
+  requestAnimationFrame(updateNexusBtnPosition);
+  setTimeout(updateNexusBtnPosition, 250);
+  setTimeout(updateNexusBtnPosition, 900);
 
   // Determine whether to show the initial 2-step Universe Portal
   let skipPortal = false;
@@ -337,6 +374,7 @@ export function initUniversePortal() {
 
   if (skipPortal) return;
 
+  floatBtn.classList.add('is-hidden-for-portal');
   const portal = document.createElement('div');
   portal.id = 'universe-portal-overlay';
   portal.setAttribute('data-scrollable', 'true');
@@ -357,6 +395,7 @@ export function initUniversePortal() {
         <div class="gfp-screen1">
           <div class="gfp-factions">${facHtml}</div>
           <img src="${ASSETS.logo}" alt="GlimmerFall" class="gfp-logo" />
+          <h1 class="gfp-wordmark">GLIMMER<span>FALL</span></h1>
           <p class="gfp-kicker">One Fractured Nexus · Six Worlds</p>
           <button type="button" id="gfp-enter" class="gfp-enter-btn">
             <span>✦</span><span>Enter the Nexus</span><span>→</span>
@@ -437,6 +476,8 @@ export function initUniversePortal() {
           }
         } catch (_) {}
         portal.remove();
+        floatBtn.classList.remove('is-hidden-for-portal');
+        requestAnimationFrame(updateNexusBtnPosition);
       });
     }
   }
