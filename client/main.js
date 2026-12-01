@@ -1,6 +1,7 @@
 import { initGame } from './game.js';
 import { buildSpriteSheet } from './sprites.js';
 import { initUiLayout } from './uiLayout.js';
+import { initUniversePortal } from './universePortal.js';
 
 window.addEventListener('selectstart', (e) => e.preventDefault());
 
@@ -35,3 +36,4 @@ if (npcCanvas) {
 
 initUiLayout();
 initGame();
+initUniversePortal();

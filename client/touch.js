@@ -6,10 +6,22 @@
 
 export function shouldEnableTouch() {
   try {
+    const q = new URLSearchParams(window.location.search);
+    const qCtrl = q.get('controls');
+    if (qCtrl === 'touch') return true;
+    if (qCtrl === 'equipment') return false;
+    if (typeof document !== 'undefined') {
+      const m = document.cookie.match(/(?:^|; )gf_controls=([^;]*)/);
+      const cVal = m ? decodeURIComponent(m[1]) : null;
+      if (cVal === 'touch') return true;
+      if (cVal === 'equipment') return false;
+    }
+    const modeStored = localStorage.getItem('glimmerfall_control_mode');
+    if (modeStored === 'touch') return true;
+    if (modeStored === 'equipment') return false;
     const stored = localStorage.getItem('glimmerfall_touch_controls');
     if (stored === '1') return true;
     if (stored === '0') return false;
-    const q = new URLSearchParams(window.location.search);
     if (q.get('touch') === '1') return true;
     if (q.get('touch') === '0') return false;
     // Touch-first devices (iPad, iPadOS desktop-mode Safari, phones, tablets) get the virtual stick automatically.
@@ -110,13 +122,22 @@ export function updateTouchUiButtons(enabled) {
 export function toggleTouchControls(force) {
   const isCurrentlyOn = document.body.classList.contains('touch-mode');
   const next = typeof force === 'boolean' ? force : !isCurrentlyOn;
+  const modeStr = next ? 'touch' : 'equipment';
   if (next) {
     document.body.classList.add('touch-mode');
     localStorage.setItem('glimmerfall_touch_controls', '1');
+    localStorage.setItem('glimmerfall_control_mode', 'touch');
   } else {
     document.body.classList.remove('touch-mode');
     localStorage.setItem('glimmerfall_touch_controls', '0');
+    localStorage.setItem('glimmerfall_control_mode', 'equipment');
   }
+  try {
+    const host = window.location.hostname || '';
+    const domainAttr = host.endsWith('glimmerfall.online') ? '; domain=.glimmerfall.online' : '';
+    const secureAttr = window.location.protocol === 'https:' ? '; Secure' : '';
+    document.cookie = `gf_controls=${modeStr}${domainAttr}; path=/; max-age=31536000; SameSite=Lax${secureAttr}`;
+  } catch (_) {}
   updateTouchUiButtons(next);
   return next;
 }
