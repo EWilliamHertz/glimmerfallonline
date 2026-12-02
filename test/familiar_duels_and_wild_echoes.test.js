@@ -51,9 +51,9 @@ function connectPlayer(accounts, rooms, { name, faction, classId }) {
   return { account, ws, client };
 }
 
-test('All 6 Familiars define 3-move Tactical Kits and symmetric 4-faction advantage wheel (+35% / -20%)', () => {
+test('All 7 Familiars define 3-move Tactical Kits and symmetric 4-faction advantage wheel (+35% / -20%)', () => {
   const famIds = Object.keys(NEXUS_FAMILIARS_CATALOG);
-  assert.equal(famIds.length, 6);
+  assert.equal(famIds.length, 7);
   for (const id of famIds) {
     const kit = FAMILIAR_BATTLE_KITS[id];
     assert.ok(kit && kit.moves.strike && kit.moves.ward && kit.moves.surge, `Familiar ${id} must define strike, ward, and surge`);

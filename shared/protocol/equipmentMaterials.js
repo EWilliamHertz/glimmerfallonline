@@ -1283,4 +1283,14 @@ export const EQUIPMENT_MATERIALS = {
     guidePrice: 340,
     desc: 'Apex Construct Blueprint • Compile with Solar + Umbral + Chrono Ciphers to bind a fierce Shattered Pyre-Drake.',
   },
+  echo_print_emberwing: {
+    id: 'echo_print_emberwing',
+    slot: 'material',
+    name: 'Echo-Print: Emberwing',
+    icon: '🦅',
+    rarity: 'Mythic',
+    stackable: true,
+    guidePrice: 500,
+    desc: 'Glimmer Pass Arena Champion Blueprint • Automatically unlocked when you win 1 TCG Arena match on www.glimmerfalltcg.com.',
+  },
 };

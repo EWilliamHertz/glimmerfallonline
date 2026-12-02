@@ -17,6 +17,12 @@ import { DuelManager } from './duelManager.js';
 import { TcgManager } from './tcgManager.js';
 import { RoomManager } from './roomManager.js';
 import { TICK_RATE, ROOM_TYPES, ROOM_CONFIGS } from '../shared/protocol.js';
+import {
+  handleGlimmerPassRequest,
+  buildCorsHeaders,
+  buildPassCookieHeader,
+  extractPassCookieToken,
+} from './glimmerPass.js';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const DIST_DIR = path.resolve(__dirname, '../dist');
@@ -46,11 +52,12 @@ const CORS_HEADERS = {
   'Access-Control-Allow-Methods': 'GET, POST, PATCH, DELETE, OPTIONS',
 };
 
-export function sendJson(res, status, body) {
+export function sendJson(res, status, body, req = null, extraHeaders = {}) {
   const payload = JSON.stringify(body);
   res.writeHead(status, {
     'Content-Type': 'application/json; charset=utf-8',
-    ...CORS_HEADERS,
+    ...buildCorsHeaders(req),
+    ...extraHeaders,
   });
   res.end(payload);
 }
@@ -93,16 +100,16 @@ function extractRequestToken(req, body = null) {
   if (gfHdr && typeof gfHdr === 'string') return gfHdr.trim();
   const authHdr = req.headers.authorization;
   if (authHdr && typeof authHdr === 'string') return authHdr.trim();
-  if (body && typeof body === 'object') {
+  if (body && typeof body === 'object' && (body.currentToken || body.token)) {
     return String(body.currentToken || body.token || '').trim();
   }
-  return '';
+  return extractPassCookieToken(req);
 }
 
 export async function handleApiRequest(req, res, { accounts, rooms = null, tcg = null }) {
   const tcgEngine = tcg || rooms?.tcg || new TcgManager();
   if (req.method === 'OPTIONS') {
-    res.writeHead(204, CORS_HEADERS);
+    res.writeHead(204, buildCorsHeaders(req));
     res.end();
     return true;
   }
@@ -150,6 +157,17 @@ export async function handleApiRequest(req, res, { accounts, rooms = null, tcg =
   };
 
   try {
+    if (pathname.startsWith('/api/pass/')) {
+      const handledPass = await handleGlimmerPassRequest(req, res, {
+        accounts,
+        rooms,
+        readJsonBody,
+        verifyWithRefresh,
+        extractToken: extractRequestToken,
+      });
+      if (handledPass) return true;
+    }
+
     if (pathname === '/api/ping') {
       if (req.method === 'HEAD') {
         res.writeHead(200, {
@@ -310,7 +328,9 @@ export async function handleApiRequest(req, res, { accounts, rooms = null, tcg =
       });
       await accounts.flushToPostgres();
       if (rooms) rooms.refreshClientFromAccount(account.id);
-      sendJson(res, 200, { ok: true, token, profile: accounts.toPublicProfile(account) });
+      sendJson(res, 200, { ok: true, token, profile: accounts.toPublicProfile(account) }, req, {
+        'Set-Cookie': buildPassCookieHeader(req, token),
+      });
       return true;
     }
 
@@ -322,7 +342,9 @@ export async function handleApiRequest(req, res, { accounts, rooms = null, tcg =
         password: body.password,
       });
       await accounts.flushToPostgres();
-      sendJson(res, 200, { ok: true, token, profile: accounts.toPublicProfile(account) });
+      sendJson(res, 200, { ok: true, token, profile: accounts.toPublicProfile(account) }, req, {
+        'Set-Cookie': buildPassCookieHeader(req, token),
+      });
       return true;
     }
 

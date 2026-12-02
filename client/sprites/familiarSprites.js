@@ -149,6 +149,32 @@ export function buildFamiliarSprites(sprites) {
     rect(ctx, 11, 13, 2, 2, '#991b1b');
     sprites.familiars.familiarPyreDrake.push(addPixelOutline(c));
   }
+
+  // 7. Emberwing (Glimmer Pass Mythic Companion — Solar Phoenix-Drake)
+  sprites.familiars.familiarEmberwing = [];
+  for (let f = 0; f < 2; f++) {
+    const { c, ctx } = makeCanvas(18, 18);
+    const wingY = f === 1 ? -1 : 1;
+    // Radiant golden-crimson wings
+    rect(ctx, 1, 4 + wingY, 5, 5, '#ea580c');
+    rect(ctx, 2, 3 + wingY, 4, 3, '#facc15');
+    rect(ctx, 12, 4 + wingY, 5, 5, '#ea580c');
+    rect(ctx, 12, 3 + wingY, 4, 3, '#facc15');
+    // Plume tail
+    rect(ctx, 7, 12, 4, 4, '#dc2626');
+    px(ctx, 8, 15 - f, '#fef08a');
+    px(ctx, 9, 14, '#f97316');
+    // Phoenix body
+    rect(ctx, 6, 6, 6, 6, '#f97316');
+    rect(ctx, 7, 7, 4, 4, '#fde047');
+    // Crowned head & eyes
+    rect(ctx, 7, 3, 5, 4, '#ef4444');
+    px(ctx, 8, 2, '#fef08a');
+    px(ctx, 10, 2, '#fef08a');
+    px(ctx, 10, 5, '#ffffff');
+    px(ctx, 12, 5, '#facc15');
+    sprites.familiars.familiarEmberwing.push(addPixelOutline(c));
+  }
 }
 
 export function getFamiliarIconDataUrl(sprites, spriteKey) {

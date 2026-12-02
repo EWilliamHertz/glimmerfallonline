@@ -256,6 +256,46 @@ export async function initDatabaseSchema() {
       status TEXT NOT NULL DEFAULT 'open',
       created_at BIGINT NOT NULL
     );
+
+    -- Glimmer Pass: Unified Cross-World Account, Milestone Quests & Cloud Saves
+    CREATE TABLE IF NOT EXISTS glimmer_pass_profiles (
+      account_id TEXT PRIMARY KEY REFERENCES glimmerfall_accounts(id) ON DELETE CASCADE,
+      display_name TEXT NOT NULL,
+      email TEXT,
+      tcg_user_id INTEGER,
+      tcg_nickname TEXT,
+      shared_glimmer INTEGER NOT NULL DEFAULT 0,
+      unlocked_rewards JSONB NOT NULL DEFAULT '[]'::jsonb,
+      created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+      updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+    );
+
+    CREATE TABLE IF NOT EXISTS glimmer_pass_milestones (
+      account_id TEXT NOT NULL REFERENCES glimmerfall_accounts(id) ON DELETE CASCADE,
+      quest_id TEXT NOT NULL,
+      source_world TEXT NOT NULL,
+      completed_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+      proof JSONB NOT NULL DEFAULT '{}'::jsonb,
+      reward_claims JSONB NOT NULL DEFAULT '{}'::jsonb,
+      PRIMARY KEY (account_id, quest_id)
+    );
+
+    CREATE TABLE IF NOT EXISTS glimmer_pass_handoff_codes (
+      code TEXT PRIMARY KEY,
+      account_id TEXT NOT NULL REFERENCES glimmerfall_accounts(id) ON DELETE CASCADE,
+      target_origin TEXT NOT NULL,
+      expires_at TIMESTAMPTZ NOT NULL,
+      used_at TIMESTAMPTZ
+    );
+
+    CREATE TABLE IF NOT EXISTS glimmer_pass_cloud_saves (
+      account_id TEXT NOT NULL REFERENCES glimmerfall_accounts(id) ON DELETE CASCADE,
+      world_id TEXT NOT NULL,
+      schema_version INTEGER NOT NULL DEFAULT 1,
+      payload JSONB NOT NULL DEFAULT '{}'::jsonb,
+      updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+      PRIMARY KEY (account_id, world_id)
+    );
   `);
 
   return true;

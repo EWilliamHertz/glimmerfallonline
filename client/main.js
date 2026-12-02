@@ -2,9 +2,11 @@ import { initGame } from './game.js';
 import { buildSpriteSheet } from './sprites.js';
 import { initUiLayout } from './uiLayout.js';
 import { initUniversePortal } from './universePortal.js';
+import { initGlimmerPassWidget } from './glimmerPassWidget.js';
 
 // Mount/hydrate the binding Universe Portal IMMEDIATELY before heavy sprite/game engine setup
 initUniversePortal();
+initGlimmerPassWidget();
 
 window.addEventListener('selectstart', (e) => e.preventDefault());
 

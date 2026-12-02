@@ -211,6 +211,29 @@ export const NEXUS_FAMILIARS_CATALOG = {
     },
     lore: 'A diminutive ember-winged drake woven from Caldera legends and First-Age battle chords.',
   },
+  emberwing: {
+    id: 'emberwing',
+    name: 'Emberwing',
+    faction: 'Solari',
+    elementPillar: 'Solar Flame',
+    rarity: 'Mythic',
+    echoPrintId: 'echo_print_emberwing',
+    spriteKey: 'familiarEmberwing',
+    color: '#fb923c',
+    glowColor: '#facc15',
+    reqLevel: 1,
+    xp: 250,
+    crossWorldQuest: 'tcg_arena_win',
+    ingredients: [],
+    passiveLabel: '+2 Power • +10 Max HP • +44px Solar Flame Aura (Glimmer Pass Arena Champion)',
+    passiveStats: {
+      power: 2,
+      maxHp: 10,
+      lanternRadius: 44,
+      idleHpRegen: 2,
+    },
+    lore: 'A radiant phoenix-winged companion forged in the fires of www.glimmerfalltcg.com. Bestowed upon champions who claim victory in the TCG Arena.',
+  },
 };
 
 export const FAMILIAR_VARIANTS_CATALOG = {
@@ -576,6 +599,16 @@ export const FAMILIAR_BATTLE_KITS = {
       strike: { key: 'strike', name: 'Pyre Snap', cooldownMs: 2200, powerMult: 1.0, icon: '🔥', desc: 'Blazing drake bite.' },
       ward: { key: 'ward', name: 'Cinder Scales', cooldownMs: 7000, shield: 24, heal: 10, icon: '🛡️', desc: '+24 Shield & Mend 10 HP.' },
       surge: { key: 'surge', name: 'Caldera Breath', cooldownMs: 9000, powerMult: 1.60, icon: '🐉', desc: 'Solari Surge (+35% vs Umbri).' },
+    },
+  },
+  emberwing: {
+    maxHp: 108,
+    atk: 17,
+    def: 9,
+    moves: {
+      strike: { key: 'strike', name: 'Cinder Wing', cooldownMs: 2100, powerMult: 1.05, icon: '🔥', desc: 'Blazing wing-slash.' },
+      ward: { key: 'ward', name: 'Sunfire Plume', cooldownMs: 6800, shield: 24, heal: 12, icon: '🛡️', desc: '+24 Shield & Mend 12 HP.' },
+      surge: { key: 'surge', name: 'Arena Phoenix Dive', cooldownMs: 8800, powerMult: 1.62, icon: '🦅', desc: 'Solari Surge (+35% vs Umbri) + 5 Burn.' },
     },
   },
 };

@@ -10227,6 +10227,27 @@ export const UNIVERSAL_SEARCH_ITEMS = [
   },
   {
     "type": "item",
+    "id": "echo_print_emberwing",
+    "name": "Echo-Print: Emberwing",
+    "icon": "🦅",
+    "slot": "material",
+    "rarity": "Mythic",
+    "faction": null,
+    "desc": "Glimmer Pass Arena Champion Blueprint • Automatically unlocked when you win 1 TCG Arena match on www.glimmerfalltcg.com.",
+    "whatItDoes": "Glimmer Pass Arena Champion Blueprint • Automatically unlocked when you win 1 TCG Arena match on www.glimmerfalltcg.com.",
+    "guidePrice": 500,
+    "craftedBy": [],
+    "usedInRecipes": [],
+    "harvestSources": [],
+    "soldBy": [],
+    "droppedBy": [],
+    "bountyRewards": [],
+    "extractsTo": null,
+    "decodedFrom": [],
+    "runewordCombos": []
+  },
+  {
+    "type": "item",
     "id": "slayer_helm",
     "name": "Vanguard Slayer Helm",
     "icon": "🪖",
@@ -14506,6 +14527,29 @@ export const UNIVERSAL_SEARCH_CHARACTERS = [
         "qty": 3
       }
     ]
+  },
+  {
+    "type": "character",
+    "kind": "Nexus Familiar",
+    "id": "emberwing",
+    "name": "Emberwing",
+    "faction": "Solari",
+    "role": "Construct Cradle Familiar • Req Rite-Binding Lv. 1",
+    "icon": "🐾",
+    "color": "#fb923c",
+    "desc": "A radiant phoenix-winged companion forged in the fires of www.glimmerfalltcg.com. Bestowed upon champions who claim victory in the TCG Arena.",
+    "bonusStats": {
+      "power": 2,
+      "maxHp": 10,
+      "lanternRadius": 44,
+      "idleHpRegen": 2
+    },
+    "starterGear": [],
+    "abilities": [],
+    "passiveLabel": "+2 Power • +10 Max HP • +44px Solar Flame Aura (Glimmer Pass Arena Champion)",
+    "reqLevel": 1,
+    "compileXp": 250,
+    "ingredients": []
   }
 ];
 
