@@ -31,6 +31,7 @@ export const UNIVERSE_SITES = [
     accent: '#38BDF8',
     visualType: 'art',
     thumb: 'https://wqnuijtdmorxprhl.public.blob.vercel-storage.com/glimmerfall/awk-art/AWK_001_art.webp',
+    hoverThumb: '/previews/mmorpg.webp',
     url: 'https://www.glimmerfall.online',
     description: 'Explore 24 World Atlas zones, conquer Mythic Keystone Crypts, and battle in 3v3 Outpost Sieges.',
     equipmentDesc: 'Mouse & Keyboard hotbars. Hides all on-screen Touch D-Pads.',
@@ -58,6 +59,7 @@ export const UNIVERSE_SITES = [
     accent: '#22E07B',
     visualType: 'art',
     thumb: 'https://wqnuijtdmorxprhl.public.blob.vercel-storage.com/glimmerfall/awk-art/AWK_055_art.webp',
+    hoverThumb: '/previews/idle.webp',
     url: 'https://www.idle.glimmerfall.online',
     description: 'Command 4-faction squads, level 7 canonical skills to 99, and harvest Glimmer across the Fractured Nexus.',
     equipmentDesc: 'Mouse & Keyboard. Hides all on-screen Touch D-Pads for a clean desktop HUD.',
@@ -71,6 +73,7 @@ export const UNIVERSE_SITES = [
     accent: '#F59E0B',
     visualType: 'art',
     thumb: 'https://wqnuijtdmorxprhl.public.blob.vercel-storage.com/glimmerfall/awk-art/AWK_030_art.webp',
+    hoverThumb: '/previews/crypts.webp',
     url: 'https://www.crypts.glimmerfall.online',
     description: 'A twin-stick roguelike dungeon crawler featuring procedural exploration, diverse champions, and fast-paced combat.',
     equipmentDesc: 'Mouse & Keyboard (WASD + Arrows/Mouse). Completely hides on-screen Touch D-Pads.',
@@ -84,6 +87,7 @@ export const UNIVERSE_SITES = [
     accent: '#06B6D4',
     visualType: 'art',
     thumb: 'https://wqnuijtdmorxprhl.public.blob.vercel-storage.com/glimmerfall/awk-art/AWK_084_art.webp',
+    hoverThumb: '/previews/jrpg.webp',
     url: 'https://www.jrpg.glimmerfall.online',
     description: 'Classic turn-based CTB combat, 10 canonical chapters, faction combo chains, and 322 collectible card sockets.',
     equipmentDesc: 'Keyboard movement & mouse-driven menus. Hides on-screen Touch D-Pad.',
@@ -197,8 +201,9 @@ function renderRealmVisualHtml(s) {
   }
   return `
     <div class="gfp-art-box">
-      <img src="${s.thumb}" alt="${s.label}" referrerpolicy="no-referrer" class="gfp-art-img" />
-      <div class="gfp-art-vignette"></div>
+      <img src="${s.thumb}" alt="${s.label}" referrerpolicy="no-referrer" class="${s.hoverThumb ? 'gfp-art-img gfp-art-base' : 'gfp-art-img'}" />
+      ${s.hoverThumb ? `<img src="${s.hoverThumb}" alt="${s.label} live gameplay" class="gfp-art-img gfp-art-hover" />` : ''}
+      <div class="gfp-art-vignette" style="z-index:2;"></div>
       <span class="gfp-art-badge">${s.badge}</span>
     </div>
   `;
@@ -303,8 +308,11 @@ const PORTAL_CSS = `
     position: relative; width: 100%; height: 88px; overflow: hidden;
     background: #070910; border-bottom: 1px solid rgba(255,255,255,0.08);
   }
-  .gfp-art-img { width: 100%; height: 100%; object-fit: cover; object-position: center 22%; display: block; transition: transform 0.3s ease; }
-  .gfp-world-card:hover .gfp-art-img { transform: scale(1.06); }
+  .gfp-art-img { width: 100%; height: 100%; object-fit: cover; object-position: center 22%; display: block; transform: rotate(0deg); transition: opacity 0.32s ease, transform 0.35s ease; }
+  .gfp-art-hover { position: absolute; inset: 0; object-position: center center; opacity: 0; z-index: 1; transform: rotate(0deg); }
+  .gfp-world-card:hover .gfp-art-img, .gfp-world-card:focus-visible .gfp-art-img { transform: scale(1.04) rotate(0deg); }
+  .gfp-world-card:hover .gfp-art-base, .gfp-world-card:focus-visible .gfp-art-base { opacity: 0; }
+  .gfp-world-card:hover .gfp-art-hover, .gfp-world-card:focus-visible .gfp-art-hover { opacity: 1; transform: scale(1.03) rotate(0deg); }
   .gfp-art-vignette {
     position: absolute; inset: 0; pointer-events: none;
     background: linear-gradient(to top, rgba(8,10,18,0.78) 0%, rgba(8,10,18,0.08) 55%, rgba(8,10,18,0.22) 100%);
