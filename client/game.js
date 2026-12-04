@@ -571,6 +571,69 @@ export function initGame() {
   }
   window.saveProgressionLocal = saveProgressionLocal;
 
+  function syncMmorpgCloudStats() {
+    try {
+      const stats = prog?.stats || {};
+      const siegeWins = Number(stats.siege_wins || 0);
+      const siegeRating = Number(stats.siege_rating || (1000 + siegeWins * 50));
+      window.gfMmorpgSync?.reportStats({
+        displayName: localProfile?.displayName || '',
+        championLevel: Number(prog?.level || 1),
+        siegeRating,
+        mythicClears: Number(stats.mythic_clears_total || 0),
+        bossKills: Number(stats.bosses_slain_total || 0),
+        faction: localProfile?.faction || 'Solari',
+      });
+    } catch (_) {}
+  }
+
+  function grantCrossWorldReward(rewardKey) {
+    try {
+      if (rewardKey === 'emberwing') {
+        prog.familiars = normalizeFamiliarState(prog.familiars);
+        if (!prog.familiars.unlockedIds.includes('emberwing')) {
+          prog.familiars.unlockedIds.push('emberwing');
+        }
+        if (!prog.familiars.activeId) {
+          prog.familiars.activeId = 'emberwing';
+        }
+        recalcVitalsFromProfile();
+        saveProgressionLocal();
+        if (player && typeof spawnSparkBurst === 'function') {
+          spawnSparkBurst(player.x, player.y - 12, ['#fb923c', '#facc15', '#ffffff'], 28);
+          spawnFCT(player.x, player.y - 24, '🔥 EMBERWING UNLOCKED!', '#fb923c', true);
+        }
+        logMessage('✦ [Glimmer Pass] Cross-World Reward Granted: Emberwing Companion Pet joined your roster!', 'log-solari', 'quest');
+        audio?.playQuestCompleteFanfare?.();
+      } else if (rewardKey === 'crypts_500_glimmer') {
+        prog.glimmerBonus = (Number(prog.glimmerBonus) || 0) + 500;
+        addItemToBackpack(localProfile, 'glimmer_shard', 50);
+        addItemToBackpack(localProfile, 'solar_gold', 500);
+        if (player) {
+          player.solarCharge = player.maxSolarCharge || 100;
+        }
+        saveProgressionLocal();
+        updatePlayerUI?.();
+        if (player && typeof spawnSparkBurst === 'function') {
+          spawnSparkBurst(player.x, player.y - 12, ['#fde047', '#38bdf8', '#ffffff'], 28);
+          spawnFCT(player.x, player.y - 24, '✦ +500 GLIMMER!', '#fde047', true);
+        }
+        logMessage('✦ [Glimmer Pass] Cross-World Reward Granted: +500 Glimmer from Crypts Floor 3!', 'log-solari', 'quest');
+        audio?.playQuestCompleteFanfare?.();
+      }
+      syncMmorpgCloudStats();
+    } catch (_) {}
+  }
+  window.gfGrantCrossWorldReward = grantCrossWorldReward;
+
+  setTimeout(() => {
+    syncMmorpgCloudStats();
+    if (Array.isArray(window.__gfPendingCrossWorldRewards) && window.__gfPendingCrossWorldRewards.length > 0) {
+      const pending = window.__gfPendingCrossWorldRewards.splice(0);
+      pending.forEach((rk) => grantCrossWorldReward(rk));
+    }
+  }, 1500);
+
   function saveCurrentVitals(useKeepalive = false) {
     try {
       if (!hasEnteredWorld) return;
@@ -1484,6 +1547,8 @@ export function initGame() {
     recordAchievementStat(prog, 'monsters_slain_total', 1, onAchievementUnlocked);
     if (isBoss) {
       recordAchievementStat(prog, 'bosses_slain_total', 1, onAchievementUnlocked);
+      window.dispatchEvent(new CustomEvent('gf-mmorpg-event', { detail: { type: 'zone_boss_killed' } }));
+      syncMmorpgCloudStats();
       if (audio?.playEventTrack) audio.playEventTrack('boss_defeated', 0.85);
       if (!localStorage.getItem('gf_boss_defeat_cinematic_seen')) {
         localStorage.setItem('gf_boss_defeat_cinematic_seen', '1');
@@ -3131,6 +3196,11 @@ export function initGame() {
     });
 
     awardXP(120 + tier * 45, `Tier ${tier} Mythic Cache`);
+    prog.stats = prog.stats || {};
+    prog.stats.mythic_clears_total = (Number(prog.stats.mythic_clears_total) || 0) + 1;
+    saveProgressionLocal();
+    window.dispatchEvent(new CustomEvent('gf-mmorpg-event', { detail: { type: 'mythic_clear', tier } }));
+    syncMmorpgCloudStats();
     spawnFCT(ent.x, ent.y - 18, `🏆 TIER ${tier} MYTHIC CACHE!`, dungeon.color, true);
     spawnSparkBurst(ent.x, ent.y, [dungeon.color, '#fde047', '#ffffff'], 36);
     audio.playChime?.();
@@ -4538,7 +4608,9 @@ export function initGame() {
       } else {
         logMessage(`[LEVEL UP!] Reached Level ${prog.level}! +3 Stat Pts & +1 Spell Pt!`, 'log-solari');
         announceSpellUnlocksOnLevelUp(prevBaseLevel, prog.level);
+        window.dispatchEvent(new CustomEvent('gf-mmorpg-event', { detail: { type: 'level_reached', level: prog.level } }));
       }
+      syncMmorpgCloudStats();
       renderStatsModal();
       renderKeybindUI();
       if (typeof renderSkillTreeUI === 'function') renderSkillTreeUI();
@@ -5509,6 +5581,20 @@ export function initGame() {
       const lastTxt = siegeState.lastWinnerFaction
         ? `Last Claimed: ${siegeState.lastWinnerFaction} (${siegeState.lastClaimedBy})`
         : 'Capture 2+ Outposts for Faction Buffs';
+      if (
+        siegeState.lastClaimedBy &&
+        localProfile?.displayName &&
+        siegeState.lastClaimedBy === localProfile.displayName &&
+        window.__gfLastSiegeClaimKey !== `${siegeState.lastWinnerFaction}:${siegeState.lastClaimedBy}`
+      ) {
+        window.__gfLastSiegeClaimKey = `${siegeState.lastWinnerFaction}:${siegeState.lastClaimedBy}`;
+        prog.stats = prog.stats || {};
+        prog.stats.siege_wins = (Number(prog.stats.siege_wins) || 0) + 1;
+        prog.stats.siege_rating = Math.max(1000, Number(prog.stats.siege_rating) || 1000) + 50;
+        saveProgressionLocal();
+        window.dispatchEvent(new CustomEvent('gf-mmorpg-event', { detail: { type: 'siege_win' } }));
+        syncMmorpgCloudStats();
+      }
       subEl.innerText = `${lastTxt}${buffTag}`;
       if (currentRoomType === ROOM_TYPES.NEXUS_WARZONE) {
         audio.setBgmTheme('warzone');
@@ -6215,6 +6301,8 @@ export function initGame() {
             audio.playLevelUp();
             logMessage(`[LEVEL UP!] Reached Level ${prog.level}! +3 Stat Pts & +1 Spell Pt!`, 'log-solari', 'combat');
             announceSpellUnlocksOnLevelUp(prevSyncLevel, prog.level);
+            window.dispatchEvent(new CustomEvent('gf-mmorpg-event', { detail: { type: 'level_reached', level: prog.level } }));
+            syncMmorpgCloudStats();
           } else if (msg.xpGained && msg.reason) {
             logMessage(`[XP] +${msg.xpGained} XP (${msg.reason})`, 'log-gain', 'combat');
           }
@@ -6424,6 +6512,11 @@ export function initGame() {
 
         case 'raid_completed':
           audio?.playQuestCompleteFanfare?.();
+          prog.stats = prog.stats || {};
+          prog.stats.mythic_clears_total = (Number(prog.stats.mythic_clears_total) || 0) + 1;
+          saveProgressionLocal();
+          window.dispatchEvent(new CustomEvent('gf-mmorpg-event', { detail: { type: 'mythic_clear' } }));
+          syncMmorpgCloudStats();
           spawnFCT(player.x, player.y - 24, `🐉 PRIMEVAL NEXUS CLEARED!`, '#facc15', true);
           logMessage(
             `🐉 [APEX RAID VICTORY] ${PRIMEVAL_RAID_CONFIG.bossName} defeated! Earned +350 Gold${msg.lootItemName ? ` & Mythic Drop: ${msg.lootItemName}` : ''}!`,
@@ -8416,6 +8509,14 @@ export function initGame() {
           completeOfflineMythic(ent, runDungeon);
         }
       }
+    }
+    if (ent.type === 'outpost_nexus' || ent.type === 'siege_shard') {
+      prog.stats = prog.stats || {};
+      prog.stats.siege_wins = (Number(prog.stats.siege_wins) || 0) + 1;
+      prog.stats.siege_rating = Math.max(1000, Number(prog.stats.siege_rating) || 1000) + 50;
+      saveProgressionLocal();
+      window.dispatchEvent(new CustomEvent('gf-mmorpg-event', { detail: { type: 'siege_win' } }));
+      syncMmorpgCloudStats();
     }
     if (ent.type === 'mob') {
       spawnOfflineLoot(ent);
