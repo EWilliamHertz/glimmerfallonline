@@ -1,5 +1,5 @@
 // ==========================================
-// GlimmerFall Universe Portal & 6-World Nexus Switcher
+// GlimmerFall Universe Portal & 7-World Nexus Switcher
 // Synchronizes Equipment (Mouse & Keyboard) vs Touchscreen (Virtual D-Pad)
 // across all GlimmerFall domains via .glimmerfall.online cookie + URL param.
 // ==========================================
@@ -93,15 +93,29 @@ export const UNIVERSE_SITES = [
     equipmentDesc: 'Keyboard movement & mouse-driven menus. Hides on-screen Touch D-Pad.',
     touchDesc: 'On-screen Touch D-Pad & tap-to-target tactical menus.',
   },
+  {
+    id: 'wiki',
+    label: 'GlimmerFall Wiki',
+    tag: 'WIKI & CODEX',
+    badge: 'CODEX · LORE',
+    accent: '#F4E3B8',
+    visualType: 'art',
+    thumb: 'https://wiki.glimmerfall.online/images/codex-plate.jpg',
+    url: 'https://wiki.glimmerfall.online',
+    description: 'Official universe encyclopedia & Codex: Covenants, 151 Entity dossiers, 322-card Oracle, Manga archive, and Master Realm OST.',
+    equipmentDesc: 'Desktop multi-column Codex layout, instant Ctrl+K search palette, and full Oracle filter tables.',
+    touchDesc: 'Slide-out mobile Codex navigation, tap-to-search palette, and responsive lore dossiers.',
+  },
 ];
 
 const TWIN_CHEVRON_LAYOUT = [
-  { id: 'mmorpg', slotClass: 'gfp-slot-up-wing' },
-  { id: 'tcg', slotClass: 'gfp-slot-up-peak' },
-  { id: 'manga', slotClass: 'gfp-slot-up-wing' },
-  { id: 'idle', slotClass: 'gfp-slot-down-wing' },
-  { id: 'crypts', slotClass: 'gfp-slot-down-valley' },
-  { id: 'jrpg', slotClass: 'gfp-slot-down-wing' },
+  { id: 'mmorpg', slotClass: 'gfp-slot-up-wing gfp-r1c1' },
+  { id: 'tcg', slotClass: 'gfp-slot-up-peak gfp-r1c2' },
+  { id: 'manga', slotClass: 'gfp-slot-up-wing gfp-r1c3' },
+  { id: 'wiki', slotClass: 'gfp-slot-center gfp-r2c2' },
+  { id: 'idle', slotClass: 'gfp-slot-down-wing gfp-r3c1' },
+  { id: 'crypts', slotClass: 'gfp-slot-down-valley gfp-r3c2' },
+  { id: 'jrpg', slotClass: 'gfp-slot-down-wing gfp-r3c3' },
 ];
 
 const ASSETS = {
@@ -279,12 +293,24 @@ const PORTAL_CSS = `
   .gfp-chevron-grid {
     position: relative; z-index: 2; display: grid;
     grid-template-columns: repeat(3, minmax(0, 1fr));
-    column-gap: 12px; row-gap: 34px; align-items: stretch;
+    column-gap: 12px; row-gap: 12px; align-items: stretch;
   }
+  .gfp-r1c1 { grid-area: 1 / 1; }
+  .gfp-r1c2 { grid-area: 1 / 2; }
+  .gfp-r1c3 { grid-area: 1 / 3; }
+  .gfp-r2c2 { grid-area: 2 / 2; }
+  .gfp-r3c1 { grid-area: 3 / 1; }
+  .gfp-r3c2 { grid-area: 3 / 2; }
+  .gfp-r3c3 { grid-area: 3 / 3; }
   .gfp-slot-up-peak { transform: translateY(-12px); }
   .gfp-slot-up-wing { transform: translateY(10px); }
+  .gfp-slot-center { margin: -8px 0; }
   .gfp-slot-down-wing { transform: translateY(-10px); }
   .gfp-slot-down-valley { transform: translateY(12px); }
+  .gfp-world-card.is-wiki {
+    border-color: rgba(244,227,184,0.42);
+    background: linear-gradient(180deg, rgba(212,178,115,0.12), rgba(11,14,23,0.93));
+  }
 
   .gfp-world-card {
     display: flex; flex-direction: column; width: 100%; height: 100%;
@@ -359,9 +385,10 @@ const PORTAL_CSS = `
   @media (max-width: 639px) {
     .gfp-logo { width: 80px; height: 80px; }
     .gfp-chevron-stage { padding: 10px 0 12px; }
-    .gfp-chevron-grid { column-gap: 7px; row-gap: 22px; }
+    .gfp-chevron-grid { column-gap: 7px; row-gap: 8px; }
     .gfp-slot-up-peak { transform: translateY(-7px); }
     .gfp-slot-up-wing { transform: translateY(5px); }
+    .gfp-slot-center { margin: -4px 0; }
     .gfp-slot-down-wing { transform: translateY(-5px); }
     .gfp-slot-down-valley { transform: translateY(7px); }
     .gfp-art-box { height: 64px; }
@@ -424,6 +451,7 @@ const PORTAL_CSS = `
     transition: border-color 0.15s ease;
   }
   .nxm-site:hover, .nxm-site.active { border-color: rgba(242,169,0,0.65); background: rgba(242,169,0,0.09); }
+  @media (min-width: 720px) { .nxm-site.is-wiki { grid-column: 2; } }
 `;
 
 export function initUniversePortal() {
@@ -450,7 +478,7 @@ export function initUniversePortal() {
       const isCur = s.id === 'mmorpg';
       const href = isCur ? '#' : buildUniverseHref(s.url, controlMode);
       return `
-        <a href="${href}" data-site="${s.id}" class="nxm-site ${isCur ? 'active' : ''}">
+        <a href="${href}" data-site="${s.id}" class="nxm-site ${isCur ? 'active' : ''} ${s.id === 'wiki' ? 'is-wiki' : ''}">
           ${renderRealmVisualHtml(s)}
           <div style="padding:12px 14px;display:flex;flex-direction:column;justify-content:space-between;flex:1;">
             <div>
@@ -473,7 +501,7 @@ export function initUniversePortal() {
       <div class="nxm-card" data-scrollable="true">
         <div style="display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid rgba(255,255,255,0.1);padding-bottom:12px;margin-bottom:14px;">
           <div>
-            <div style="font-size:11px;text-transform:uppercase;letter-spacing:0.22em;color:#F2A900;font-weight:700;">One Fractured Nexus · Six Worlds</div>
+            <div style="font-size:11px;text-transform:uppercase;letter-spacing:0.22em;color:#F2A900;font-weight:700;">One Fractured Nexus · Seven Worlds</div>
             <div style="font-family:'Cinzel',serif;font-size:19px;font-weight:800;color:#fff;margin-top:2px;">GlimmerFall Universe Network</div>
           </div>
           <button type="button" id="nxm-close" style="padding:6px 10px;border-radius:8px;border:1px solid rgba(255,255,255,0.15);background:rgba(255,255,255,0.06);color:#e2e8f0;cursor:pointer;">✕</button>
@@ -516,7 +544,7 @@ export function initUniversePortal() {
   const floatBtn = document.createElement('button');
   floatBtn.type = 'button';
   floatBtn.id = 'gf-nexus-floating-btn';
-  floatBtn.innerHTML = '<span>✦</span><span>NEXUS · 6 WORLDS</span>';
+  floatBtn.innerHTML = '<span>✦</span><span>NEXUS · 7 WORLDS</span>';
   floatBtn.addEventListener('click', () => window.openUniverseNexusModal());
   document.body.appendChild(floatBtn);
 
@@ -592,7 +620,7 @@ export function initUniversePortal() {
         const href = isCur ? '#' : buildUniverseHref(s.url, controlMode);
         return `
           <div class="${slotClass}">
-            <a href="${href}" data-portal-site="${s.id}" class="gfp-world-card ${isCur ? 'is-active' : ''}">
+            <a href="${href}" data-portal-site="${s.id}" class="gfp-world-card ${isCur ? 'is-active' : ''} ${s.id === 'wiki' ? 'is-wiki' : ''}">
               ${renderRealmVisualHtml(s)}
               <div class="gfp-card-meta">
                 <div class="gfp-card-tag-row">
@@ -613,18 +641,17 @@ export function initUniversePortal() {
           <div class="gfp-factions">${facHtml}</div>
           <img src="${ASSETS.logo}" alt="GlimmerFall" referrerpolicy="no-referrer" class="gfp-logo" />
           <h1 class="gfp-wordmark">GLIMMER<span>FALL</span></h1>
-          <p class="gfp-kicker">One Fractured Nexus · Six Worlds</p>
+          <p class="gfp-kicker">One Fractured Nexus · Seven Worlds</p>
           <button type="button" id="gfp-enter" class="gfp-enter-btn">
             ${SVG_SPARKLES}<span>Enter the Nexus</span>${SVG_CHEVRON}
           </button>
           <div class="gfp-net-wrap">
             <p class="gfp-net-label">GlimmerFall Universe Network</p>
             <div class="gfp-chevron-stage">
-              <svg class="gfp-chevron-lines" viewBox="0 0 600 320" preserveAspectRatio="none" aria-hidden="true">
-                <polyline points="95,92 300,50 505,92" fill="none" stroke="rgba(242,169,0,0.34)" stroke-width="1.5" stroke-dasharray="4 4"></polyline>
-                <polyline points="95,228 300,270 505,228" fill="none" stroke="rgba(242,169,0,0.34)" stroke-width="1.5" stroke-dasharray="4 4"></polyline>
+              <svg class="gfp-chevron-lines" viewBox="0 0 600 520" preserveAspectRatio="none" aria-hidden="true">
+                <polyline points="95,135 300,80 505,135" fill="none" stroke="rgba(242,169,0,0.34)" stroke-width="1.5" stroke-dasharray="4 4"></polyline>
+                <polyline points="95,385 300,440 505,385" fill="none" stroke="rgba(242,169,0,0.34)" stroke-width="1.5" stroke-dasharray="4 4"></polyline>
               </svg>
-              <div class="gfp-chevron-center-gem" aria-hidden="true">✦</div>
               <div class="gfp-chevron-grid">${chevronCardsHtml}</div>
             </div>
           </div>
