@@ -1,0 +1,5 @@
+# GlimmerFall Online — https://www.glimmerfall.online
+User-agent: *
+Allow: /
+
+Sitemap: https://www.glimmerfall.online/sitemap.xml
